@@ -1,0 +1,61 @@
+# =========================
+# PYTHON
+# =========================
+
+.venv/
+**/.venv/
+
+__pycache__/
+**/__pycache__/
+
+*.pyc
+*.pyo
+*.pyd
+
+.pytest_cache/
+.coverage
+
+
+# =========================
+# VARIABLES DE ENTORNO
+# =========================
+
+.env
+**/.env
+
+.env.local
+.env.development
+.env.production
+
+!.env.example
+!**/.env.example
+
+
+# =========================
+# NODE / REACT / VITE
+# =========================
+
+node_modules/
+**/node_modules/
+
+dist/
+**/dist/
+
+.vite/
+**/.vite/
+
+
+# =========================
+# EDITORES
+# =========================
+
+.vscode/
+.idea/
+
+
+# =========================
+# SISTEMA
+# =========================
+
+.DS_Store
+Thumbs.db
