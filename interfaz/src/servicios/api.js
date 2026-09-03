@@ -1,12 +1,21 @@
+const ES_LOCAL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+
 const URL_API =
-    "http://127.0.0.1:8000/api";
+    import.meta.env.VITE_API_URL?.trim() ||
+    (
+        ES_LOCAL
+            ? "http://127.0.0.1:8000/api"
+            : "https://monitoreo-anomalias-api.onrender.com/api"
+    );
 
 
 async function solicitar(
     ruta,
     opciones = {}
 ) {
-
     const configuracion = {
         ...opciones,
 
@@ -19,59 +28,96 @@ async function solicitar(
     };
 
 
-    const respuesta = await fetch(
-        `${URL_API}${ruta}`,
-        configuracion
-    );
+    try {
+        const respuesta =
+            await fetch(
+                `${URL_API}${ruta}`,
+                configuracion
+            );
 
 
-    if (!respuesta.ok) {
-
-        let mensaje =
-            `Error ${respuesta.status}`;
-
-
-        try {
-
-            const datos =
-                await respuesta.json();
+        if (!respuesta.ok) {
+            let mensaje =
+                `Error ${respuesta.status}`;
 
 
-            if (datos.detail) {
+            try {
+                const datos =
+                    await respuesta.json();
 
-                mensaje =
-                    datos.detail;
 
+                if (datos.detail) {
+                    mensaje =
+                        typeof datos.detail === "string"
+                            ? datos.detail
+                            : JSON.stringify(
+                                datos.detail
+                            );
+                }
+            } catch {
+                // Se conserva el mensaje HTTP.
             }
 
-        } catch {
-            // Mantener mensaje original.
+
+            throw new Error(
+                mensaje
+            );
         }
 
 
-        throw new Error(
-            mensaje
+        if (
+            respuesta.status === 204
+        ) {
+            return null;
+        }
+
+
+        return await respuesta.json();
+
+    } catch (error) {
+
+        console.error(
+            "Error al consultar la API:",
+            {
+                ruta,
+                url:
+                    `${URL_API}${ruta}`,
+                error
+            }
         );
+
+
+        if (
+            error instanceof TypeError &&
+            error.message === "Failed to fetch"
+        ) {
+            throw new Error(
+                "No fue posible conectar con el servidor."
+            );
+        }
+
+
+        throw error;
     }
-
-
-    if (
-        respuesta.status === 204
-    ) {
-
-        return null;
-
-    }
-
-
-    return respuesta.json();
 }
 
 
-/* PANEL */
+/* =========================================
+   SALUD
+========================================= */
+
+export function obtenerSalud() {
+    return solicitar(
+        "/salud"
+    );
+}
+
+
+/* =========================================
+   PANEL
+========================================= */
 
 export function obtenerResumenPanel() {
-
     return solicitar(
         "/panel/resumen"
     );
@@ -79,17 +125,17 @@ export function obtenerResumenPanel() {
 
 
 export function obtenerAnalisisGeneral() {
-
     return solicitar(
         "/analisis/general"
     );
 }
 
 
-/* MEDIDORES */
+/* =========================================
+   MEDIDORES
+========================================= */
 
 export function obtenerMedidores() {
-
     return solicitar(
         "/medidores"
     );
@@ -99,7 +145,6 @@ export function obtenerMedidores() {
 export function crearMedidor(
     datos
 ) {
-
     return solicitar(
         "/medidores",
         {
@@ -118,7 +163,6 @@ export function actualizarMedidor(
     medidorId,
     datos
 ) {
-
     return solicitar(
         `/medidores/${medidorId}`,
         {
@@ -136,7 +180,6 @@ export function actualizarMedidor(
 export function eliminarMedidor(
     medidorId
 ) {
-
     return solicitar(
         `/medidores/${medidorId}`,
         {
@@ -146,10 +189,11 @@ export function eliminarMedidor(
 }
 
 
-/* LECTURAS */
+/* =========================================
+   LECTURAS
+========================================= */
 
 export function obtenerLecturas() {
-
     return solicitar(
         "/lecturas"
     );
@@ -159,17 +203,17 @@ export function obtenerLecturas() {
 export function obtenerLecturasMedidor(
     medidorId
 ) {
-
     return solicitar(
         `/lecturas/medidor/${medidorId}`
     );
 }
 
 
-/* ANOMALÍAS */
+/* =========================================
+   ANOMALÍAS
+========================================= */
 
 export function obtenerAnomalias() {
-
     return solicitar(
         "/anomalias"
     );
@@ -180,7 +224,6 @@ export function cambiarEstadoAnomalia(
     anomaliaId,
     estado
 ) {
-
     return solicitar(
         `/anomalias/${anomaliaId}/estado`,
         {
@@ -195,14 +238,15 @@ export function cambiarEstadoAnomalia(
 }
 
 
-/* GEOGRAFÍA */
+/* =========================================
+   GEOGRAFÍA
+========================================= */
 
 function crearParametrosGeograficos(
     latitud,
     longitud,
     radioKm
 ) {
-
     return new URLSearchParams({
         latitud:
             String(latitud),
@@ -221,7 +265,6 @@ export function obtenerRankingZona(
     longitud,
     radioKm = 5
 ) {
-
     const parametros =
         crearParametrosGeograficos(
             latitud,
@@ -241,7 +284,6 @@ export function obtenerPanelZona(
     longitud,
     radioKm = 5
 ) {
-
     const parametros =
         crearParametrosGeograficos(
             latitud,
