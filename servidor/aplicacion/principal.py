@@ -37,9 +37,17 @@ from aplicacion.base_datos.conexion import (
     motor
 )
 
-from aplicacion.modelos.anomalia import Anomalia
-from aplicacion.modelos.lectura import Lectura
-from aplicacion.modelos.medidor import Medidor
+from aplicacion.modelos.anomalia import (
+    Anomalia
+)
+
+from aplicacion.modelos.lectura import (
+    Lectura
+)
+
+from aplicacion.modelos.medidor import (
+    Medidor
+)
 
 
 Base.metadata.create_all(
@@ -68,7 +76,8 @@ app.add_middleware(
 
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://ricard01117.github.io"
     ],
 
     allow_credentials=True,
@@ -128,6 +137,5 @@ def inicio():
             "Anomalías Eléctricas"
         ),
 
-        "estado":
-            "activo"
+        "estado": "activo"
     }
