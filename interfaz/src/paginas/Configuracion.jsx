@@ -13,7 +13,7 @@ import AyudaVoz
     from "../componentes/estructura/AyudaVoz";
 
 import {
-    usarTema
+    useTema
 } from "../contexto/ContextoTema";
 
 import "../estilos/configuracion.css";
@@ -474,7 +474,7 @@ function Configuracion() {
         actualizarConfiguracion,
         cambiarTarjeta,
         cambiarGrafica
-    } = usarTema();
+    } = useTema();
 
 
     return (

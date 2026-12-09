@@ -1,10 +1,5 @@
-import {
-    GoogleMap,
-    InfoWindowF,
-    MarkerF,
-    useJsApiLoader
-} from "@react-google-maps/api";
-
+import MapaLocal from "./MapaLocal";
+import { CIUDADES, distanciaKm } from "../../servicios/api";
 import { useState } from "react";
 
 import {
@@ -19,50 +14,9 @@ import {
 import "../../estilos/mapa.css";
 
 
-const centroMexico = {
-    lat: 23.6345,
-    lng: -102.5528
-};
-
-
-const limitesMexico = {
-    north: 32.75,
-    south: 14.40,
-    west: -118.50,
-    east: -86.70
-};
-
-
-const estiloMapa = {
-    width: "100%",
-    height: "500px"
-};
-
-
-function obtenerComponente(
-    componentes,
-    tipos
-) {
-    const componente = componentes.find(
-        (elemento) =>
-            tipos.some(
-                (tipo) =>
-                    elemento.types.includes(tipo)
-            )
-    );
-
-    return componente
-        ? componente.long_name
-        : null;
-}
-
-
 function MapaMexico({
     onZonaAnalizada
 }) {
-
-    const [mapa, setMapa] =
-        useState(null);
 
     const [punto, setPunto] =
         useState(null);
@@ -81,10 +35,7 @@ function MapaMexico({
         setMedidorSeleccionado
     ] = useState(null);
 
-    const [
-        buscandoUbicacion,
-        setBuscandoUbicacion
-    ] = useState(false);
+    const buscandoUbicacion = false;
 
     const [
         analizando,
@@ -95,389 +46,14 @@ function MapaMexico({
         useState("");
 
 
-    const {
-        isLoaded,
-        loadError
-    } = useJsApiLoader({
-        id: "google-map-script",
-
-        googleMapsApiKey:
-            import.meta.env
-                .VITE_GOOGLE_MAPS_API_KEY
-    });
-
-
-    const opcionesMapa = {
-        restriction: {
-            latLngBounds:
-                limitesMexico,
-
-            strictBounds:
-                true
-        },
-
-        minZoom: 5,
-        maxZoom: 18,
-
-        mapTypeControl: false,
-        streetViewControl: false,
-        rotateControl: false,
-
-        fullscreenControl: true,
-        zoomControl: true,
-
-        clickableIcons: false,
-
-        gestureHandling: "greedy"
-    };
-
-
-    function crearLimitesRadio(
-        centro,
-        radio
-    ) {
-
-        if (
-            !window.google
-            ||
-            !centro
-        ) {
-            return null;
-        }
-
-
-        const limites =
-            new window.google.maps.LatLngBounds();
-
-
-        const diferenciaLatitud =
-            radio / 111;
-
-
-        const coseno =
-            Math.cos(
-                centro.lat
-                * Math.PI
-                / 180
-            );
-
-
-        const diferenciaLongitud =
-            radio
-            /
-            (
-                111
-                * Math.max(
-                    0.2,
-                    Math.abs(coseno)
-                )
-            );
-
-
-        limites.extend({
-            lat:
-                centro.lat
-                + diferenciaLatitud,
-
-            lng:
-                centro.lng
-                + diferenciaLongitud
-        });
-
-
-        limites.extend({
-            lat:
-                centro.lat
-                - diferenciaLatitud,
-
-            lng:
-                centro.lng
-                - diferenciaLongitud
-        });
-
-
-        return limites;
+    function manejarClicMapa(latitud, longitud) {
+        setPunto({lat:latitud,lng:longitud});
+        setResultado(null);
+        setMedidorSeleccionado(null);
+        setError("");
+        const cercana = CIUDADES.find(c => distanciaKm(latitud,longitud,c[2],c[3]) < 10);
+        setUbicacion({colonia: cercana ? cercana[0] : "Zona seleccionada", municipio:null, estado:cercana?.[1] || null});
     }
-
-
-    function ajustarMapaAlRadio(
-        centro,
-        radio
-    ) {
-
-        if (
-            !mapa
-            ||
-            !centro
-        ) {
-            return;
-        }
-
-
-        const limites =
-            crearLimitesRadio(
-                centro,
-                radio
-            );
-
-
-        if (!limites) {
-            return;
-        }
-
-
-        mapa.fitBounds(
-            limites,
-            55
-        );
-    }
-
-
-    function ajustarMapaResultados(
-        datos
-    ) {
-
-        if (
-            !mapa
-            ||
-            !punto
-            ||
-            !window.google
-        ) {
-            return;
-        }
-
-
-        const radioResultado =
-            Number(
-                datos.radio_km
-                || radioKm
-            );
-
-
-        const limites =
-            crearLimitesRadio(
-                punto,
-                radioResultado
-            );
-
-
-        if (!limites) {
-            return;
-        }
-
-
-        datos.ranking.forEach(
-            (medidor) => {
-
-                limites.extend({
-                    lat: Number(
-                        medidor.latitud
-                    ),
-
-                    lng: Number(
-                        medidor.longitud
-                    )
-                });
-
-            }
-        );
-
-
-        mapa.fitBounds(
-            limites,
-            55
-        );
-    }
-
-
-    async function identificarUbicacion(
-        latitud,
-        longitud
-    ) {
-
-        setBuscandoUbicacion(
-            true
-        );
-
-
-        try {
-
-            const geocoder =
-                new window.google.maps.Geocoder();
-
-
-            const respuesta =
-                await geocoder.geocode({
-                    location: {
-                        lat: latitud,
-                        lng: longitud
-                    }
-                });
-
-
-            const direccion =
-                respuesta.results[0];
-
-
-            if (!direccion) {
-
-                setUbicacion({
-                    colonia:
-                        "Zona seleccionada",
-
-                    municipio:
-                        null,
-
-                    estado:
-                        null
-                });
-
-                return;
-            }
-
-
-            const componentes =
-                direccion.address_components;
-
-
-            const colonia =
-                obtenerComponente(
-                    componentes,
-                    [
-                        "neighborhood",
-                        "sublocality_level_1",
-                        "sublocality_level_2",
-                        "sublocality"
-                    ]
-                );
-
-
-            const municipio =
-                obtenerComponente(
-                    componentes,
-                    [
-                        "locality",
-                        "administrative_area_level_2"
-                    ]
-                );
-
-
-            const estado =
-                obtenerComponente(
-                    componentes,
-                    [
-                        "administrative_area_level_1"
-                    ]
-                );
-
-
-            setUbicacion({
-                colonia,
-                municipio,
-                estado,
-
-                direccion:
-                    direccion.formatted_address
-            });
-
-        } catch (
-            errorGeocodificacion
-        ) {
-
-            console.error(
-                errorGeocodificacion
-            );
-
-
-            setUbicacion({
-                colonia:
-                    "Ubicación seleccionada",
-
-                municipio:
-                    null,
-
-                estado:
-                    null
-            });
-
-        } finally {
-
-            setBuscandoUbicacion(
-                false
-            );
-
-        }
-    }
-
-
-    async function manejarClicMapa(
-        evento
-    ) {
-
-        if (!evento.latLng) {
-            return;
-        }
-
-
-        const latitud =
-            evento.latLng.lat();
-
-
-        const longitud =
-            evento.latLng.lng();
-
-
-        const nuevoPunto = {
-            lat: latitud,
-            lng: longitud
-        };
-
-
-        setPunto(
-            nuevoPunto
-        );
-
-
-        setResultado(
-            null
-        );
-
-
-        setMedidorSeleccionado(
-            null
-        );
-
-
-        setError(
-            ""
-        );
-
-
-        setUbicacion(
-            null
-        );
-
-
-        setTimeout(
-            () => {
-
-                ajustarMapaAlRadio(
-                    nuevoPunto,
-                    radioKm
-                );
-
-            },
-            100
-        );
-
-
-        await identificarUbicacion(
-            latitud,
-            longitud
-        );
-    }
-
 
     function cambiarRadio(
         evento
@@ -508,23 +84,7 @@ function MapaMexico({
         */
 
 
-        if (punto) {
-
-            setTimeout(
-                () => {
-
-                    ajustarMapaAlRadio(
-                        punto,
-                        nuevoRadio
-                    );
-
-                },
-                100
-            );
-
-        }
     }
-
 
     async function analizarZona() {
 
@@ -571,17 +131,6 @@ function MapaMexico({
 
             }
 
-
-            setTimeout(
-                () => {
-
-                    ajustarMapaResultados(
-                        datos
-                    );
-
-                },
-                150
-            );
 
         } catch (
             errorAnalisis
@@ -638,33 +187,6 @@ function MapaMexico({
     }
 
 
-    if (loadError) {
-
-        return (
-            <section
-                className="
-                    mapa-estado
-                    mapa-estado--error
-                "
-            >
-                No fue posible cargar Google Maps.
-            </section>
-        );
-    }
-
-
-    if (!isLoaded) {
-
-        return (
-            <section
-                className="mapa-estado"
-            >
-                Cargando mapa de México...
-            </section>
-        );
-    }
-
-
     return (
         <section
             className="mapa-principal"
@@ -703,134 +225,17 @@ function MapaMexico({
                 className="mapa-contenedor"
             >
 
-                <GoogleMap
-                    mapContainerStyle={
-                        estiloMapa
-                    }
-
-                    center={
-                        punto
-                            ? punto
-                            : centroMexico
-                    }
-
-                    zoom={5}
-
-                    options={
-                        opcionesMapa
-                    }
-
-                    onLoad={
-                        (instanciaMapa) => {
-
-                            setMapa(
-                                instanciaMapa
-                            );
-
-                        }
-                    }
-
-                    onUnmount={() => {
-
-                        setMapa(
-                            null
-                        );
-
-                    }}
-
-                    onClick={
-                        manejarClicMapa
-                    }
+                <MapaLocal
+                    key={punto ? `${punto.lat}:${punto.lng}:${radioKm}` : "mexico"}
+                    punto={punto}
+                    radioKm={radioKm}
+                    ranking={resultado?.ranking || []}
+                    seleccionar={manejarClicMapa}
+                    seleccionarMedidor={setMedidorSeleccionado}
+                    medidorSeleccionado={medidorSeleccionado}
+                    cerrarMedidor={()=>setMedidorSeleccionado(null)}
                 >
-
-                    {punto && (
-
-                        <MarkerF
-                            position={
-                                punto
-                            }
-
-                            title={
-                                "Zona seleccionada"
-                            }
-                        />
-
-                    )}
-
-
-                    {resultado?.ranking?.map(
-                        (
-                            medidor,
-                            indice
-                        ) => (
-
-                            <MarkerF
-                                key={
-                                    medidor.id
-                                }
-
-                                position={{
-                                    lat:
-                                        Number(
-                                            medidor.latitud
-                                        ),
-
-                                    lng:
-                                        Number(
-                                            medidor.longitud
-                                        )
-                                }}
-
-                                label={{
-                                    text:
-                                        String(
-                                            indice + 1
-                                        )
-                                }}
-
-                                title={
-                                    medidor.codigo
-                                }
-
-                                onClick={() => {
-
-                                    setMedidorSeleccionado(
-                                        medidor
-                                    );
-
-                                }}
-                            />
-
-                        )
-                    )}
-
-
                     {medidorSeleccionado && (
-
-                        <InfoWindowF
-                            position={{
-                                lat:
-                                    Number(
-                                        medidorSeleccionado
-                                            .latitud
-                                    ),
-
-                                lng:
-                                    Number(
-                                        medidorSeleccionado
-                                            .longitud
-                                    )
-                            }}
-
-                            onCloseClick={() => {
-
-                                setMedidorSeleccionado(
-                                    null
-                                );
-
-                            }}
-                        >
-
                             <div
                                 className="info-medidor"
                             >
@@ -931,11 +336,9 @@ function MapaMexico({
 
                             </div>
 
-                        </InfoWindowF>
-
                     )}
 
-                </GoogleMap>
+                </MapaLocal>
 
             </div>
 

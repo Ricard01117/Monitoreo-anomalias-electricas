@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import {
-    usarTema
+    useTema
 } from "../../contexto/ContextoTema";
 
 
@@ -15,7 +15,7 @@ function Encabezado() {
     const {
         tema,
         setTema
-    } = usarTema();
+    } = useTema();
 
 
     const fecha = new Intl.DateTimeFormat(

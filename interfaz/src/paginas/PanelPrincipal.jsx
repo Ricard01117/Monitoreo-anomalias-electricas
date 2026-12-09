@@ -25,7 +25,7 @@ import TarjetaMetrica
     from "../componentes/panel/TarjetaMetrica";
 
 import {
-    usarTema
+    useTema
 } from "../contexto/ContextoTema";
 
 import {
@@ -40,7 +40,7 @@ function PanelPrincipal() {
 
     const {
         configuracion
-    } = usarTema();
+    } = useTema();
 
 
     const [
@@ -398,6 +398,8 @@ function PanelPrincipal() {
             {/* =====================================
                 ZONA ACTIVA
             ===================================== */}
+
+            <p className="estado-monitoreo">Modo demostración: lecturas sintéticas y registros guardados en este navegador. No hay conexión con medidores físicos.</p>
 
             {datosZona && (
 

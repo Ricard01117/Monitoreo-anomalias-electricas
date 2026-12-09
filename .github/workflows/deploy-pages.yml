@@ -38,10 +38,12 @@ jobs:
         working-directory: interfaz
         run: npm ci
 
+      - name: Probar almacenamiento local
+        working-directory: interfaz
+        run: npm test
+
       - name: Construir frontend
         working-directory: interfaz
-        env:
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: npm run build
 
       - name: Configurar GitHub Pages

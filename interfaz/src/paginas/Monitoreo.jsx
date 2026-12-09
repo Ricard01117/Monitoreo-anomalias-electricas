@@ -11,11 +11,25 @@ import TarjetaMetrica
     from "../componentes/panel/TarjetaMetrica";
 
 import {
-    obtenerLecturas
+    obtenerLecturas, obtenerMedidores, simularLecturas
 } from "../servicios/api";
 
 
 function Monitoreo() {
+    const [medidores, setMedidores] = useState([]);
+    const [medidor, setMedidor] = useState("");
+    const [simulando,setSimulando] = useState(false);
+    const [mensaje,setMensaje] = useState("");
+    async function simular() {
+        setSimulando(true);setMensaje("");setError("");
+        try {
+            const r=await simularLecturas({medidorId:Number(medidor),cantidad:20});
+            setMensaje(`${r.lecturas} lecturas sintéticas registradas; ${r.anomalias} anomalías detectadas.`);
+            await cargar(true);
+        } catch(e) {setError(e.message);}
+        finally {setSimulando(false);}
+    }
+
 
     const [
         lecturas,
@@ -70,9 +84,10 @@ function Monitoreo() {
                 await obtenerLecturas();
 
 
-            setLecturas(
-                datos
-            );
+            setLecturas(datos);
+            const activos=(await obtenerMedidores()).filter(m=>m.activo);
+            setMedidores(activos);
+            setMedidor(actual=>activos.some(m=>String(m.id)===actual)?actual:String(activos[0]?.id||""));
 
 
             setUltimaActualizacion(
@@ -220,7 +235,7 @@ function Monitoreo() {
 
                         <span className="estado-punto" />
 
-                        Monitoreo activo
+                        Modo local · datos de demostración
 
                         {ultimaActualizacion && (
 
@@ -289,6 +304,17 @@ function Monitoreo() {
 
             </section>
 
+
+            <article className="bloque">
+                <div className="bloque__titulo"><div><h3>Simular lecturas</h3><p>Genera 20 lecturas sintéticas para probar la detección de anomalías sin servidor ni medidor físico.</p></div></div>
+                <div className="cabecera-pagina-acciones">
+                    <select aria-label="Medidor para simulación" value={medidor} onChange={e=>setMedidor(e.target.value)}>
+                        {medidores.map(m=><option key={m.id} value={m.id}>{m.codigo} — {m.nombre}</option>)}
+                    </select>
+                    <button className="boton" disabled={!medidor||simulando} onClick={simular}>{simulando?"Generando...":"Generar 20 lecturas"}</button>
+                </div>
+                {mensaje&&<p role="status">{mensaje}</p>}
+            </article>
 
             <section className="metricas">
 

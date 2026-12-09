@@ -13,7 +13,7 @@ import {
 } from "recharts";
 
 import {
-    usarTema
+    useTema
 } from "../../contexto/ContextoTema";
 
 
@@ -23,7 +23,7 @@ function GraficaConsumo({
 
     const {
         configuracion
-    } = usarTema();
+    } = useTema();
 
 
     const datos = lecturas

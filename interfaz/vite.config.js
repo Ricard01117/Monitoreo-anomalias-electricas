@@ -1,22 +1,3 @@
 import react from "@vitejs/plugin-react";
-import {
-    defineConfig
-} from "vite";
-
-
-export default defineConfig(
-    ({
-        command
-    }) => ({
-
-        plugins: [
-            react()
-        ],
-
-        base:
-            command === "build"
-                ? "/Monitoreo-anomalias-electricas/"
-                : "/"
-
-    })
-);
+import { defineConfig } from "vite";
+export default defineConfig({plugins:[react()], base:"./"});

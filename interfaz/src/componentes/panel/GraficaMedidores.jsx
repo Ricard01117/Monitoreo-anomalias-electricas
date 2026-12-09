@@ -16,7 +16,7 @@ import {
 } from "recharts";
 
 import {
-    usarTema
+    useTema
 } from "../../contexto/ContextoTema";
 
 
@@ -123,7 +123,7 @@ function GraficaMedidores({
 
     const {
         configuracion
-    } = usarTema();
+    } = useTema();
 
 
     const datos =

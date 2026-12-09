@@ -1,5 +1,4 @@
 import {
-    useCallback,
     useState
 } from "react";
 
@@ -13,9 +12,6 @@ import BarraLateral
 
 import Encabezado
     from "./componentes/estructura/Encabezado";
-
-import PantallaArranque
-    from "./componentes/PantallaArranque";
 
 import Anomalias
     from "./paginas/Anomalias";
@@ -43,54 +39,11 @@ function App() {
     ] = useState(true);
 
 
-    const [
-        servidorListo,
-        setServidorListo
-    ] = useState(false);
-
-
     function alternarMenu() {
 
         setMenuAbierto(
             (estadoActual) =>
                 !estadoActual
-        );
-
-    }
-
-
-    const confirmarServidor =
-        useCallback(
-            () => {
-
-                setServidorListo(
-                    true
-                );
-
-            },
-            []
-        );
-
-
-    /*
-     * Mientras Render no responda,
-     * no cargamos las páginas.
-     *
-     * Esto evita que PanelPrincipal
-     * intente hacer varias peticiones
-     * mientras Render todavía despierta.
-     */
-
-    if (!servidorListo) {
-
-        return (
-
-            <PantallaArranque
-                onServidorListo={
-                    confirmarServidor
-                }
-            />
-
         );
 
     }

@@ -172,7 +172,7 @@ function BarraLateral({
 
                     <span className="estado-punto" />
 
-                    Sistema conectado
+                    Modo local
 
                 </div>
 

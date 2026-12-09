@@ -17,6 +17,7 @@ import {
 
 
 function Anomalias() {
+    const [error,setError]=useState("");
 
     const [
         anomalias,
@@ -68,7 +69,7 @@ function Anomalias() {
                 await obtenerAnomalias()
             );
 
-        } finally {
+        } catch(e) {setError(e.message);} finally {
 
             setCargando(false);
             setActualizando(false);
@@ -95,7 +96,7 @@ function Anomalias() {
 
             await cargar();
 
-        } finally {
+        } catch(e) {setError(e.message);} finally {
 
             setProcesando(null);
 
@@ -244,6 +245,7 @@ function Anomalias() {
             </section>
 
 
+            {error&&<p role="alert" className="estado-pagina estado-pagina--error">{error}</p>}
             <section className="metricas">
 
                 <TarjetaMetrica

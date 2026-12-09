@@ -348,7 +348,7 @@ export function ProveedorTema({
 }
 
 
-export function usarTema() {
+export function useTema() {
 
     const contexto =
         useContext(
@@ -359,7 +359,7 @@ export function usarTema() {
     if (!contexto) {
 
         throw new Error(
-            "usarTema debe utilizarse dentro de ProveedorTema"
+            "useTema debe utilizarse dentro de ProveedorTema"
         );
 
     }

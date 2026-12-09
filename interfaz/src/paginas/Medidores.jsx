@@ -11,12 +11,23 @@ import TarjetaMetrica
     from "../componentes/panel/TarjetaMetrica";
 
 import {
-    crearMedidor,
+    crearMedidor, actualizarMedidor, eliminarMedidor,
     obtenerMedidores
 } from "../servicios/api";
 
 
 function Medidores() {
+    const [error,setError]=useState("");
+    const [editando,setEditando]=useState(null);
+    const [guardando,setGuardando]=useState(false);
+    const vacio={codigo:"",nombre:"",ubicacion:"",latitud:"",longitud:"",activo:true};
+    function editar(m){setError("");setEditando(m.id);setFormulario({...m,ubicacion:m.ubicacion||"",latitud:m.latitud??"",longitud:m.longitud??""});setMostrarFormulario(true);}
+    async function borrar(m){
+        if(!window.confirm("¿Eliminar el medidor "+m.codigo+"?"))return;
+        try{setError("");await eliminarMedidor(m.id);await cargar();}
+        catch(e){setError(e.message);}
+    }
+
 
     const [
         medidores,
@@ -73,7 +84,7 @@ function Medidores() {
                 await obtenerMedidores()
             );
 
-        } finally {
+        } catch(e) { setError(e.message); } finally {
 
             setCargando(false);
             setActualizando(false);
@@ -108,27 +119,15 @@ function Medidores() {
         evento.preventDefault();
 
 
-        await crearMedidor(
-            formulario
-        );
-
-
-        setFormulario({
-            codigo: "",
-            nombre: "",
-            ubicacion: "",
-            activo: true
-        });
-
-
-        setMostrarFormulario(
-            false
-        );
-
-
-        await cargar();
+        setGuardando(true);setError("");
+        try {
+            if(editando===null) await crearMedidor(formulario);
+            else await actualizarMedidor(editando,formulario);
+            setFormulario(vacio);setEditando(null);setMostrarFormulario(false);
+            await cargar();
+        } catch(e){setError(e.message);}
+        finally{setGuardando(false);}
     }
-
 
     const estadisticas =
         useMemo(
@@ -234,9 +233,7 @@ function Medidores() {
                         type="button"
 
                         onClick={() =>
-                            setMostrarFormulario(
-                                !mostrarFormulario
-                            )
+                            {setMostrarFormulario(!mostrarFormulario);setEditando(null);setFormulario(vacio);setError("");}
                         }
                     >
 
@@ -293,6 +290,7 @@ function Medidores() {
             </section>
 
 
+            {error&&<p role="alert" className="estado-pagina estado-pagina--error">{error}</p>}
             {mostrarFormulario && (
 
                 <article className="bloque">
@@ -302,7 +300,7 @@ function Medidores() {
                         <div>
 
                             <h3>
-                                Registrar medidor
+                                {editando===null?"Registrar medidor":"Editar medidor"}
                             </h3>
 
                             <p>
@@ -392,9 +390,12 @@ function Medidores() {
                         </div>
 
 
+                        <div><label>Latitud (opcional)</label><input name="latitud" type="number" min="-90" max="90" step="any" value={formulario.latitud??""} onChange={cambiarCampo}/></div>
+                        <div><label>Longitud (opcional)</label><input name="longitud" type="number" min="-180" max="180" step="any" value={formulario.longitud??""} onChange={cambiarCampo}/></div>
+                        <div><label><input type="checkbox" checked={formulario.activo} onChange={e=>setFormulario(f=>({...f,activo:e.target.checked}))}/> Activo</label></div>
                         <button
                             className="boton"
-                            type="submit"
+                            type="submit" disabled={guardando}
                         >
                             Guardar medidor
                         </button>
@@ -443,7 +444,7 @@ function Medidores() {
                                     <th>Código</th>
                                     <th>Nombre</th>
                                     <th>Ubicación</th>
-                                    <th>Estado</th>
+                                    <th>Estado</th><th>Acciones</th>
                                 </tr>
 
                             </thead>
@@ -507,6 +508,7 @@ function Medidores() {
 
                                             </td>
 
+                                            <td><button className="boton boton--secundario" onClick={()=>editar(medidor)}>Editar</button>{" "}<button className="boton boton--secundario" onClick={()=>borrar(medidor)}>Eliminar</button></td>
                                         </tr>
 
                                     )
