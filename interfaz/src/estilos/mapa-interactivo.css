@@ -1,0 +1,17 @@
+.mapa-osm { position: relative; width: 100%; }
+.mapa-osm-barra { display:flex; gap:8px; padding:10px; align-items:center; flex-wrap:wrap; }
+.mapa-osm-barra form { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.mapa-osm-barra input, .mapa-osm-barra select { background:transparent; color:inherit; border:1px solid #8495a480; border-radius:7px; padding:9px; font:inherit; font-size:12px; min-width:0; }
+.mapa-osm-barra input { width:108px; }
+.mapa-osm-barra select { max-width:100%; }
+.mapa-osm-barra option { color:#172331; background:#fff; }
+.mapa-osm-barra small { font-size:12px; opacity:.8; }
+.mapa-osm-lienzo { width:100%; height:500px; min-height:320px; background:#dcecf4; z-index:0; }
+.mapa-osm-error { padding:8px 12px; color:#d97036; }
+.osm-medidor-icono { background:none; border:none; }
+.osm-medidor-icono span { display:grid; place-items:center; width:30px; height:30px; box-sizing:border-box; color:white; border:2px solid white; border-radius:50%; font:bold 13px/1 sans-serif; box-shadow:0 2px 6px #0005; }
+.osm-medidor-real { background:#137b58; }
+.osm-medidor-simulado { background:#b96b20; }
+.mapa-osm-detalle { padding:12px; background:inherit; border-top:1px solid #8495a480; }
+.mapa-osm-detalle > button { float:right; }
+@media(max-width:600px) { .mapa-osm-lienzo { height:400px; } .mapa-osm-barra input { width:90px; } }

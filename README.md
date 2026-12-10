@@ -1,6 +1,6 @@
 # Monitoreo de anomalías eléctricas — demostración local
 
-Sistema React/Vite para visualizar lecturas, medidores y anomalías eléctricas. La versión publicada es una demostración autónoma: no necesita Render, FastAPI, MySQL, Google Maps ni claves API.
+Sistema React/Vite para visualizar lecturas, medidores y anomalías eléctricas. La versión publicada es una demostración autónoma: no necesita Render, FastAPI, MySQL, Google Maps ni claves API de mapas.
 
 ## Uso
 ```powershell
@@ -11,7 +11,7 @@ npm.cmd run dev
 ```
 
 ## Funciones
-- Panel general y análisis por zona: mapa geográfico local, selección de ciudad o coordenadas, radio, ranking, gráficas y estadísticas.
+- Panel general y análisis por zona: OpenStreetMap con respaldo de mapa geográfico local, selección de ciudad o coordenadas, radio, ranking, gráficas y estadísticas.
 - Monitoreo: generación de 20 lecturas sintéticas por solicitud para un medidor activo.
 - Detección por mediana de las últimas 20 lecturas (mínimo 4): advertencia desde 20%, crítica desde 50%.
 - Medidores: alta, edición, activación/desactivación y eliminación cuando no tienen lecturas asociadas.
@@ -22,7 +22,7 @@ En el primer acceso se generan 6 medidores y 288 lecturas ficticias. Las zonas s
 
 Los cambios se guardan en LocalStorage del navegador (clave `monitoreo-electrico:v1`); son independientes por navegador, perfil y origen. Las simulaciones guardadas tienen un límite de 10 000 lecturas y el almacenamiento depende de la cuota del navegador. Borrar los datos del sitio elimina los registros locales. Las cuentas no se sincronizan entre dispositivos. El backend Python histórico y su generador por API se conservan como referencia, pero no intervienen en la versión local.
 
-Mapa: contorno de México de Natural Earth, escala 1:50m, datos de dominio público distribuidos mediante world-atlas 2.0.2 (https://github.com/topojson/world-atlas). No incorpora calles, imágenes satelitales ni geocodificación de direcciones. La voz depende de las voces disponibles en el navegador.
+Mapa en línea: teselas estándar de OpenStreetMap (https://www.openstreetmap.org/copyright), mediante Leaflet. Requiere internet; los datos eléctricos permanecen locales. Si las teselas no cargan, se ofrece automáticamente el mapa local. Sin descarga masiva ni geocodificación externa. Mapa local alternativo: contorno de México de Natural Earth, escala 1:50m, datos de dominio público distribuidos mediante world-atlas 2.0.2 (https://github.com/topojson/world-atlas). No incorpora calles, imágenes satelitales ni geocodificación de direcciones. La voz depende de las voces disponibles en el navegador.
 
 ## Publicación
 GitHub Actions ejecuta pruebas y compila para GitHub Pages al publicar cambios en main. En GitHub, Settings → Pages debe usar GitHub Actions. URL esperada:

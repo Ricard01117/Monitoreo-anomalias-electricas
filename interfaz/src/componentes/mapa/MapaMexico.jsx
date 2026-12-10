@@ -1,4 +1,4 @@
-import MapaLocal from "./MapaLocal";
+import MapaInteractivo from "./MapaInteractivo";
 import { CIUDADES, distanciaKm } from "../../servicios/api";
 import { useState } from "react";
 
@@ -225,8 +225,7 @@ function MapaMexico({
                 className="mapa-contenedor"
             >
 
-                <MapaLocal
-                    key={punto ? `${punto.lat}:${punto.lng}:${radioKm}` : "mexico"}
+                <MapaInteractivo
                     punto={punto}
                     radioKm={radioKm}
                     ranking={resultado?.ranking || []}
@@ -338,7 +337,7 @@ function MapaMexico({
 
                     )}
 
-                </MapaLocal>
+                </MapaInteractivo>
 
             </div>
 
